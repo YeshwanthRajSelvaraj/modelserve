@@ -1,0 +1,8 @@
+.deps/
+.venv/
+__pycache__/
+*.log
+*.pyc
+.pytest_cache/
+.env
+.runtime/

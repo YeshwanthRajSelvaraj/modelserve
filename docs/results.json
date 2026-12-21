@@ -1,0 +1,83 @@
+[
+  {
+    "limit": 1,
+    "concurrency": 1,
+    "requests": 512,
+    "calls": 512,
+    "rps": 665.9,
+    "p50": 1.253,
+    "p95": 2.617
+  },
+  {
+    "limit": 4,
+    "concurrency": 1,
+    "requests": 512,
+    "calls": 512,
+    "rps": 63.1,
+    "p50": 15.781,
+    "p95": 19.81
+  },
+  {
+    "limit": 16,
+    "concurrency": 1,
+    "requests": 512,
+    "calls": 512,
+    "rps": 63.3,
+    "p50": 15.702,
+    "p95": 20.119
+  },
+  {
+    "limit": 1,
+    "concurrency": 8,
+    "requests": 512,
+    "calls": 512,
+    "rps": 504.0,
+    "p50": 8.913,
+    "p95": 13.705
+  },
+  {
+    "limit": 4,
+    "concurrency": 8,
+    "requests": 512,
+    "calls": 128,
+    "rps": 961.6,
+    "p50": 4.801,
+    "p95": 7.514
+  },
+  {
+    "limit": 16,
+    "concurrency": 8,
+    "requests": 512,
+    "calls": 64,
+    "rps": 485.7,
+    "p50": 12.247,
+    "p95": 23.233
+  },
+  {
+    "limit": 1,
+    "concurrency": 32,
+    "requests": 512,
+    "calls": 512,
+    "rps": 602.1,
+    "p50": 28.02,
+    "p95": 39.116
+  },
+  {
+    "limit": 4,
+    "concurrency": 32,
+    "requests": 512,
+    "calls": 128,
+    "rps": 646.2,
+    "p50": 23.601,
+    "p95": 43.971
+  },
+  {
+    "limit": 16,
+    "concurrency": 32,
+    "requests": 512,
+    "calls": 32,
+    "rps": 576.5,
+    "p50": 21.73,
+    "p95": 125.605
+  }
+]

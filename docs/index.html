@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>ModelServe | Inference batching</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      --accent: #9f3e20;
+      margin: 0;
+      background: #f5f6fa;
+      color: #172137;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 0 4% 38px;
+    }
+    nav,
+    footer,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 22px 0;
+      border-bottom: 1px solid #d2d9e4;
+    }
+    nav b {
+      font-size: 21px;
+      letter-spacing: -0.6px;
+    }
+    nav b:before {
+      content: "";
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 5px;
+      background: var(--accent);
+      margin-right: 9px;
+      transform: rotate(25deg);
+    }
+    a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    nav a {
+      text-decoration: none;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 52px);
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin: 9px 0 14px;
+    }
+    h2 {
+      font-size: 19px;
+      letter-spacing: -0.4px;
+      margin: 0 0 14px;
+    }
+    p,
+    footer,
+    small,
+    label {
+      color: #505f75;
+    }
+    p {
+      max-width: 760px;
+      margin: 0 0 24px;
+    }
+    small,
+    footer,
+    label {
+      font-size: 14px;
+    }
+    header {
+      padding-top: 35px;
+    }
+    header strong {
+      color: var(--accent);
+      font: 700 13px monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    section,
+    article {
+      background: white;
+      border: 1px solid #dce2ed;
+      border-radius: 16px;
+      padding: 22px;
+      min-width: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 18px 0;
+    }
+    button,
+    select,
+    input {
+      accent-color: var(--accent);
+      font: inherit;
+      max-width: 100%;
+    }
+    button,
+    select {
+      border: 1px solid #c5cfdf;
+      background: white;
+      border-radius: 8px;
+      padding: 9px 15px;
+      cursor: pointer;
+      color: inherit;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin: 16px 0;
+    }
+    output {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 25px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 10px 4px;
+      border-bottom: 1px solid #e4e9f1;
+    }
+    th {
+      color: #586881;
+    }
+    .metrics {
+      display: flex;
+      gap: 15px;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      border-radius: 15px;
+      background: #16223b;
+      padding: 18px;
+      color: white;
+    }
+    .metrics span {
+      font-size: 14px;
+      color: #c5d2e7;
+    }
+    .metrics b {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -1px;
+      color: white;
+    }
+    .note {
+      font-size: 14px;
+      background: #e8edf6;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    select {
+      margin-top: 5px;
+      width: 110px;
+    }
+    .track {
+      height: 12px;
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 7px 0 18px;
+      background: #eceff5;
+    }
+    .track div {
+      height: 100%;
+    }
+    #chart {
+      margin-top: 25px;
+    }
+    .note {
+      margin: 15px 0;
+    }
+    .readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      background: #172139;
+      border-radius: 14px;
+      padding: 18px 6px;
+      color: white;
+      gap: 8px;
+    }
+    .readout small,
+    .readout span {
+      color: #c4cfe3;
+      font-size: 13px;
+      display: block;
+    }
+    .readout strong {
+      display: block;
+      font: 64px/1.15 monospace;
+    }
+    #segments {
+      width: 110px;
+      height: 170px;
+      position: relative;
+    }
+    #segments button {
+      position: absolute;
+      padding: 0;
+      border: none;
+      background: #394962;
+      width: 68px;
+      height: 14px;
+      left: 21px;
+      top: 0;
+      border-radius: 6px;
+    }
+    #segments button[aria-pressed="true"] {
+      background: #ff9973;
+      box-shadow: 0 0 10px #ff9c7344;
+    }
+    #segments button:nth-child(2),
+    #segments button:nth-child(3),
+    #segments button:nth-child(5),
+    #segments button:nth-child(6) {
+      width: 14px;
+      height: 61px;
+      top: 12px;
+      left: 90px;
+    }
+    #segments button:nth-child(3),
+    #segments button:nth-child(5) {
+      top: 96px;
+    }
+    #segments button:nth-child(5),
+    #segments button:nth-child(6) {
+      left: 6px;
+    }
+    #segments button:nth-child(4) {
+      top: 156px;
+    }
+    #segments button:nth-child(7) {
+      top: 78px;
+    }
+    #presets {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin: 14px 0;
+    }
+    #presets button {
+      padding: 5px;
+    }
+    @media (max-width: 740px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      section,
+      article {
+        padding: 15px;
+      }
+      .metrics b {
+        font-size: 22px;
+      }
+      .metrics {
+        gap: 10px;
+        padding: 14px;
+      }
+      td,
+      th {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main>
+    <nav>
+      <b>ModelServe</b
+      ><a href="https://github.com/YeshwanthRajSelvaraj/modelserve"
+        >Source &amp; benchmarks &#8599;</a
+      >
+    </nav>
+    <header>
+      <strong>Inference batching</strong>
+      <h1>When should a batch run?</h1>
+      <p>
+        Compare request latency with throughput, then try the seven-segment
+        digit classifier used in the benchmark. Each setting shows an actual run
+        of the FastAPI service.
+      </p>
+    </header>
+    <div class="metrics">
+      <span>Requests / second<b id="rps">...</b></span
+      ><span>p95 latency<b id="lat">...</b></span
+      ><span>Model calls<b id="calls">...</b></span>
+    </div>
+    <div class="grid">
+      <section>
+        <h2>Load experiment</h2>
+        <div class="bar">
+          <label
+            >Requests per wave<br /><select id="wave">
+              <option>1</option>
+              <option selected>8</option>
+              <option>32</option>
+            </select></label
+          ><label
+            >Batch limit<br /><select id="limit">
+              <option>1</option>
+              <option selected>4</option>
+              <option>16</option>
+            </select></label
+          >
+        </div>
+        <div id="chart"></div>
+        <div class="note" id="note">Loading recorded measurements...</div>
+        <small
+          >512 timed requests per setting. The worker targets a 3 ms wait to
+          collect a batch. Network traffic is excluded.</small
+        >
+      </section>
+      <section>
+        <h2>Digit recognizer</h2>
+        <p>Toggle the seven bars or choose a digit to load a template.</p>
+        <div class="readout">
+          <div id="segments"></div>
+          <div>
+            <small>Closest digit</small><strong id="digit">-</strong
+            ><span id="match"></span>
+          </div>
+        </div>
+        <div id="presets"></div>
+        <small
+          >Local JavaScript uses the same templates and squared-distance rule as
+          the ONNX model. Ties go to the smallest digit.</small
+        >
+      </section>
+    </div>
+    <small
+      >Measurements come from an in-process ASGI client. This page makes no
+      prediction requests to a remote service.</small
+    >
+    <footer>
+      <a href="https://github.com/YeshwanthRajSelvaraj"
+        >Yeshwanth Raj Selvaraj</a
+      ><span>ModelServe &middot; Interactive lab</span>
+    </footer>
+  </main>
+  <script>
+    const $ = (s) => document.querySelector(s);
+    async function init() {
+      const [runs, codes] = await Promise.all(
+        ["results", "templates"].map((k) =>
+          fetch(k + ".json").then((r) => r.json()),
+        ),
+      );
+      const wave = $("#wave"),
+        limit = $("#limit");
+      function draw() {
+        const rows = runs.filter((r) => r.concurrency === +wave.value),
+          r = rows.find((x) => x.limit === +limit.value);
+        $("#rps").textContent = r.rps;
+        $("#lat").textContent = r.p95 + " ms";
+        $("#calls").textContent = r.calls + " / 512";
+        const peak = Math.max(...rows.map((x) => x.rps));
+        $("#chart").innerHTML = rows
+          .map(
+            (x) =>
+              '<div class="bar"><small>Batch limit ' +
+              x.limit +
+              "</small><b>" +
+              x.rps +
+              ' req/s</b></div><div class="track"><div style="width:' +
+              (100 * x.rps) / peak +
+              "%;background:" +
+              (x === r ? "var(--accent)" : "#b6c2d6") +
+              '"></div></div>',
+          )
+          .join("");
+        const delta = 100 * (r.rps / rows[0].rps - 1);
+        $("#note").textContent =
+          r.limit === 1
+            ? "Baseline: every request makes a separate model call."
+            : Math.abs(delta).toFixed(1) +
+              "% " +
+              (delta < 0 ? "lower" : "higher") +
+              " throughput than the single-request baseline at the same load. Mean batch size: " +
+              (512 / r.calls).toFixed(2) +
+              ".";
+      }
+      wave.onchange = limit.onchange = draw;
+      draw();
+      let bits;
+      function predict(code) {
+        bits = code.split("").map(Number);
+        const scores = codes.map((c) =>
+            bits.reduce((s, v, i) => s + (v - Number(c[i])) ** 2, 0),
+          ),
+          best = Math.min(...scores);
+        $("#digit").textContent = scores.indexOf(best);
+        $("#match").textContent =
+          best === 0
+            ? "Exact template"
+            : best + " mismatched bar" + (best === 1 ? "" : "s");
+        document
+          .querySelectorAll("#segments button")
+          .forEach((b, i) => b.setAttribute("aria-pressed", String(!!bits[i])));
+      }
+      [
+        "Top",
+        "Upper right",
+        "Lower right",
+        "Bottom",
+        "Lower left",
+        "Upper left",
+        "Middle",
+      ].forEach((name, i) => {
+        const b = document.createElement("button");
+        b.setAttribute("aria-label", name);
+        b.onclick = () => {
+          bits[i] = 1 - bits[i];
+          predict(bits.join(""));
+        };
+        $("#segments").append(b);
+      });
+      codes.forEach((code, i) => {
+        const b = document.createElement("button");
+        b.textContent = i;
+        b.onclick = () => predict(code);
+        $("#presets").append(b);
+      });
+      predict(codes[8]);
+    }
+    init().catch(
+      () =>
+        ($("#note").textContent = "Unable to load results. Please refresh."),
+    );
+  </script>
+</html>
