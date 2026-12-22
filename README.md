@@ -6,6 +6,18 @@ A bounded, asynchronous inference service for ONNX Runtime. A small seven-segmen
 
 **Key finding:** With waves of eight requests, a batch limit of four processed 961.6 requests/s versus 504.0 at a limit of one. With a single outstanding request, waiting for a batch cut throughput from 665.9 to 63.1 requests/s. The arrival pattern matters.
 
+## Preview from a fresh clone
+
+Use Git and Python 3.8+ for this local preview. Substitute `python3` or `py` if needed.
+
+```sh
+git clone https://github.com/YeshwanthRajSelvaraj/modelserve.git
+cd modelserve
+python -m http.server 8792 --bind 127.0.0.1 --directory docs
+```
+
+Open [localhost:8792](http://127.0.0.1:8792/). Change the request wave and batch limit to compare runs from `results.json`. Select a digit, then toggle a segment. This browser demo reads `templates.json` without starting the API. To send real HTTP requests, follow **Run locally** below. Stop the preview with Ctrl+C.
+
 ## Architecture
 
 ```mermaid
