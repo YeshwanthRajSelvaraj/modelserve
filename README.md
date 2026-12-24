@@ -97,3 +97,7 @@ Run `python benchmark.py` to regenerate [results.json](docs/results.json). For e
 | 32 | 16 | 32 | 576.5 | 21.730 | 125.605 |
 
 One local run per configuration on Windows, Intel Core i5-1135G7, Python 3.12, ONNX Runtime 1.22.1 with one intra-op and one inter-op thread. Includes validation, queueing, thread handoff, inference and serialization. Excludes TCP, a reverse proxy and GPU execution. At 32 concurrent requests, the largest batch cut model calls to 32 but had the worst tail latency. Rerun under representative load before tuning a deployment.
+
+---
+
+If you find this project useful, please consider giving it a ⭐ star!
